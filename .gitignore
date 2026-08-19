@@ -1,0 +1,8 @@
+/build/
+/dist/
+/nsis/uninstall_list.nsh
+/releases/
+/stuff/
+/test_files/
+/*.spec
+_backup.rar
