@@ -6,6 +6,13 @@ OpenTopoOffline uses [Microsoft Edge WebView2](https://developer.microsoft.com/e
 
 ![](screenshots/open-topo-offline-win11.png)
 
+## Offline Maps
+
+Some OpenTopoMap offline maps (up to zoom level 13) as well as hiking and cycling trail overlays are provided for countries [France](https://github.com/59de44955ebd/OpenTopoOffline/releases/tag/tiles-fr), [Spain](https://github.com/59de44955ebd/OpenTopoOffline/releases/tag/tiles-es) and [Germany](https://github.com/59de44955ebd/OpenTopoOffline/releases/tag/tiles-de).
+
+
+They are provides as `.iso` disk images that can be mounted either with Explorer or by dropping them into the application window.
+
 ## Build/Freeze
 
 ```
