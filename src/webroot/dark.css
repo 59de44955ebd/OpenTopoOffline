@@ -1,0 +1,67 @@
+.leaflet-container {
+	background: #000000;
+}
+.leaflet-container a {
+  color: #7FCFF0;
+}
+.leaflet-control-layers,
+.leaflet-control-measure,
+.leaflet-bar
+{
+    background-color: #2c2c2c !important;
+    border-color: #666 !important;
+    color: #eee !important;
+}
+.leaflet-bar a
+{
+	background-color: unset !important;
+	filter: invert(100%);
+	border-bottom: 1px solid #999;
+	color: black;
+}
+.leaflet-bar:not(.leaflet-routing-container):hover,
+.leaflet-control-measure:hover
+{
+    background-color: #444 !important;
+}
+.leaflet-contextmenu {
+	background-color: #2c2c2c;
+	border: 1px solid #666;
+}
+.leaflet-contextmenu a.leaflet-contextmenu-item {
+	color: #eee;
+}
+.leaflet-contextmenu a.leaflet-contextmenu-item-disabled {
+	opacity:.5;
+}
+.leaflet-contextmenu a.leaflet-contextmenu-item.over,
+.contextmenu a:hover
+{
+	background-color:#353535;
+	border-color: #353535;
+}
+.leaflet-contextmenu-separator {
+	border-color: #666;
+}
+.leaflet-control-layers-separator {
+	border-top: 1px solid #666;
+}
+.leaflet-measure-lable {
+  	background-color: #2c2c2c;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip
+{
+	background: #2c2c2c;
+	color: #eee;
+}
+.leaflet-container a.leaflet-popup-close-button {
+	color: #999;
+}
+.leaflet-container a.leaflet-popup-close-button:hover {
+	color: #ccc;
+}
+#no-base {
+    background-color: #202020;
+    color: white;
+}

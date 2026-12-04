@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Map</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="color-scheme" content="light dark">
+
+<script src="leaflet/leaflet.js"></script>
+<link href="leaflet/leaflet.css" rel="stylesheet">
+
+<link rel="stylesheet" href="leaflet/leaflet.contextmenu.min.css">
+<script src="leaflet/leaflet.contextmenu.min.js"></script>
+
+<script src="leaflet/leaflet.measure.js"></script>
+<link href="leaflet/leaflet.measure.css" rel="stylesheet">
+
+<script src="leaflet/L.Control.Locate.js"></script>
+<script src="leaflet/locator.js"></script>
+
+<script src="leaflet/togeojson.js"></script>
+<script src="leaflet/unzip.js"></script>
+<script src="leaflet/leaflet.filelayer.js"></script>
+
+<script src="leaflet/d3.min.js" charset="utf-8"></script>
+<link rel="stylesheet" href="leaflet/leaflet.elevation.css">
+<script src="leaflet/leaflet.elevation.js"></script>
+
+<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="dark.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<div id="map" class="map"></div>
+<div id="no-base">
+<p>
+No mounted tile disk with a base map found.<br><br>
+You can drop tile disk .iso files into this window to mount them.
+</p>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

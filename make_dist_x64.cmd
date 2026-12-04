@@ -1,0 +1,143 @@
+@echo off
+setlocal EnableDelayedExpansion
+
+REM Config
+set APP_NAME=OpenTopoOffline
+set APP_DIR=src
+set DATA_DIR=data
+
+cd /d %~dp0
+set DIR=%CD%
+set DIST_DIR=%CD%\dist\%APP_NAME%\
+
+REM Cleanup dist folder
+rd /s /q "dist\%APP_NAME%" 2>nul
+del "dist\%APP_NAME%-x64-portable.7z" 2>nul
+del "dist\%APP_NAME%-x64-setup.exe" 2>nul
+
+REM OPTIONAL: "Compile" winapp constants and functions - saves some KB of memory and speeds up app loading.
+rd /s /q "%TMP%\winapp" 2>nul
+for /F "delims=" %%a in ('python -c "import winapp;print(winapp.__path__[0])"') do set "WINAPP_DIR=%%a"
+xcopy /e "%WINAPP_DIR%" "%TMP%\winapp\" >nul
+python "%WINAPP_DIR%\utils\compile_const.py" "%TMP%\winapp" "%APP_DIR%"
+python "%WINAPP_DIR%\utils\compile_dlls.py" "%TMP%\winapp" "%APP_DIR%"
+
+echo.
+echo ****************************************
+echo Running pyinstaller...
+echo ****************************************
+pyinstaller --noupx -w -n "%APP_NAME%" -i NONE -r "%APP_DIR%\resources.dll" -D "%APP_DIR%\main.py"  -p "%TMP%" --contents-directory %DATA_DIR%
+
+echo.
+echo ****************************************
+echo Copying resources...
+echo ****************************************
+for /F "delims=" %%a in ('python -c "import webview2;print(webview2.__path__[0])"') do set "WEBVIEW2_DIR=%%a"
+copy "%WEBVIEW2_DIR%\native\win-amd64\webview2_loader.dll" "dist\%APP_NAME%\%DATA_DIR%\"
+xcopy /e "%APP_DIR%\webroot" "dist\%APP_NAME%\%DATA_DIR%\webroot\" >nul
+::copy "%APP_DIR%\update.ps1" "dist\%APP_NAME%\%DATA_DIR%\"
+
+echo.
+echo ****************************************
+echo Optimizing dist folder...
+echo ****************************************
+del "dist\%APP_NAME%\%DATA_DIR%\api-ms-win-*.dll"
+del "dist\%APP_NAME%\%DATA_DIR%\ucrtbase.dll"
+del "dist\%APP_NAME%\%DATA_DIR%\VCRUNTIME140.dll"
+
+del "dist\%APP_NAME%\%DATA_DIR%\libcrypto-3.dll"
+del "dist\%APP_NAME%\%DATA_DIR%\select.pyd
+del "dist\%APP_NAME%\%DATA_DIR%\unicodedata.pyd"
+del "dist\%APP_NAME%\%DATA_DIR%\_bz2.pyd
+del "dist\%APP_NAME%\%DATA_DIR%\_decimal.pyd"
+del "dist\%APP_NAME%\%DATA_DIR%\_hashlib.pyd"
+del "dist\%APP_NAME%\%DATA_DIR%\_lzma.pyd"
+del "dist\%APP_NAME%\%DATA_DIR%\_socket.pyd
+
+call :create_7z
+call :create_installer
+
+:done
+echo.
+echo ****************************************
+echo Done.
+echo ****************************************
+echo.
+pause
+
+endlocal
+goto :eof
+
+
+:create_7z
+if not exist "C:\Program Files\7-Zip\" (
+	echo.
+	echo ****************************************
+	echo 7z.exe not found at default location, omitting .7z creation...
+	echo ****************************************
+	exit /B
+)
+echo.
+echo ****************************************
+echo Creating .7z archives...
+echo ****************************************
+cd dist
+set PATH=C:\Program Files\7-Zip;%PATH%
+7z a "%APP_NAME%-x64-portable.7z" "%APP_NAME%\*"
+cd ..
+exit /B
+
+
+:create_installer
+if not exist "C:\Program Files (x86)\NSIS\" (
+	echo.
+	echo ****************************************
+	echo NSIS not found at default location, omitting installer creation...
+	echo ****************************************
+	exit /B
+)
+echo.
+echo ****************************************
+echo Creating installer...
+echo ****************************************
+
+REM Get length of DIST_DIR
+set TF=%TMP%\x
+echo %DIST_DIR%> %TF%
+for %%? in (%TF%) do set /a LEN=%%~z? - 2
+del %TF%
+
+call :make_abs_nsh nsis\uninstall_list.nsh
+
+del "%NSH%" 2>nul
+
+cd "%DIST_DIR%"
+
+for /F %%f in ('dir /b /a-d') do (
+	echo Delete "$INSTDIR\%%f" >> "%NSH%"
+)
+
+for /F %%d in ('dir /s /b /aD') do (
+	cd "%%d"
+	set DIR_REL=%%d
+	for /F %%f IN ('dir /b /a-d 2^>nul') do (
+		echo Delete "$INSTDIR\!DIR_REL:~%LEN%!\%%f" >> "%NSH%"
+	)
+)
+
+cd "%DIST_DIR%"
+
+for /F %%d in ('dir /s /b /ad^|sort /r') do (
+	set DIR_REL=%%d
+	echo RMDir "$INSTDIR\!DIR_REL:~%LEN%!" >> "%NSH%"
+)
+
+cd "%DIR%"
+set PATH=C:\Program Files (x86)\NSIS;%PATH%
+makensis nsis\make-installer.nsi
+exit /B
+
+
+:make_abs_nsh
+set NSH=%~dpnx1%
+exit /B
