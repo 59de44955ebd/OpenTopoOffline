@@ -5,11 +5,11 @@ import traceback
 
 from webview2 import *
 from winapp.mainwin_themed import *
-
+from winapp.dialogs import *
 from resources import *
 
 APP_NAME = 'OpenTopoOffline'
-APP_VERSION = '0.1'
+APP_VERSION = '0.2'
 APP_DIR = os.path.dirname(__file__)
 IS_FROZEN = getattr(sys, "frozen", False)
 
@@ -68,15 +68,23 @@ class App(MainWin):
         self.is_fullscreen = False
 
         self.COMMAND_MESSAGE_MAP = {
-            IDM_TOGGLE_FULLSCREEN:      self.toggle_fullscreen,
-            IDM_ESCAPE_FULLSCREEN:      self.escape_fullscreen,
-            IDM_DEV_TOOLS:              self.open_dev_tools,
+            IDM_OPEN:               self.open_file,
+            IDM_PRINT_TO_PDF:       self.save_as_pdf,
+            IDM_SAVE_AS_IMAGE:      self.save_as_image,
+            IDM_PRINT:              self.print,
+            IDM_EXIT:               self.quit,
+            IDM_TOGGLE_FULLSCREEN:  self.toggle_fullscreen,
+            IDM_ESCAPE_FULLSCREEN:  self.escape_fullscreen,
+            IDM_ABOUT:              self.about,
+            IDM_CHECK_UPDATE:       self.check_update,
+            IDM_DEV_TOOLS:          self.open_dev_tools,
         }
 
         super().__init__(
             window_title = APP_NAME,
             h_accel = user32.LoadAcceleratorsW(HMOD_RESOURCES, MAKEINTRESOURCEW(1)),
             h_icon = user32.LoadIconW(HMOD_RESOURCES, MAKEINTRESOURCEW(1)),
+            h_menu = user32.LoadMenuW(HMOD_RESOURCES, MAKEINTRESOURCEW(1)),
         )
 
         if reg_should_use_dark_mode():
@@ -157,16 +165,54 @@ class App(MainWin):
     ########################################
     #
     ########################################
+    def open_file(self):
+        filename = show_open_file_dialog(
+            self.hwnd,
+            title = 'Mount ISO File',
+            filter_string = 'ISO Files (*.iso)\0*.iso\0\0'
+        )
+        if filename:
+            self.mount_isos([filename])
+
+    ########################################
+    #
+    ########################################
+    def save_as_pdf(self):
+        filename = show_save_file_dialog(self.hwnd, title = 'Save as PDF', filter_string = 'PDF Files (*.pdf)\0*.pdf\0\0', initial_path = 'page.pdf')
+        if filename:
+            self.webview.print_to_pdf(filename)
+
+    ########################################
+    #
+    ########################################
+    def save_as_image(self):
+        filename = show_save_file_dialog(self.hwnd, title = 'Save as Image', filter_string = 'PNG Files (*.png)\0*.png\0JPEG Files (*.jpg)\0*.jpg\0\0', initial_path = 'page.png')
+        if filename:
+            image_format = IMAGE_FORMAT.JPEG if filename.lower().endswith('.jpg') else IMAGE_FORMAT.PNG
+            istream = POINTER(IStream)()
+            hr = shlwapi.SHCreateStreamOnFileW(filename, STGM_CREATE | STGM_WRITE, byref(istream))
+            self.webview.capture_preview(image_format, istream, lambda error_code, args: print(error_code == 0))
+
+    ########################################
+    #
+    ########################################
+    def print(self):
+        self.webview.show_print_ui()
+
+    ########################################
+    #
+    ########################################
     def toggle_fullscreen(self):
         self.is_fullscreen = not self.is_fullscreen
-        cmd_show = SW_HIDE if self.is_fullscreen else SW_SHOW
         style = user32.GetWindowLongA(self.hwnd, GWL_STYLE)
         if self.is_fullscreen:
+            user32.SetMenu(self.hwnd, None)
             style &= ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU)
         else:
             style |= (WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU)
+            user32.SetMenu(self.hwnd, self.h_menu)
         user32.SetWindowLongA(self.hwnd, GWL_STYLE, style)
-        self.show(SW_SHOWMAXIMIZED if self.is_fullscreen else SW_SHOWNORMAL)
+        user32.ShowWindow(self.hwnd, SW_SHOWMAXIMIZED if self.is_fullscreen else SW_NORMAL)
 
     ########################################
     #
@@ -180,6 +226,33 @@ class App(MainWin):
     ########################################
     def open_dev_tools(self):
         self.webview.open_dev_tools_window()
+
+    ########################################
+    #
+    ########################################
+    def about(self):
+        show_message_box(
+            self.hwnd,
+            (
+                f'{APP_NAME} v{APP_VERSION}\n\n'
+                'A simple offline viewer for tile based maps and overlays written in Python.\n\n'
+            ),
+            'About',
+            is_dark = self.is_dark
+        )
+        self.webview.move_focus()
+
+    ########################################
+    #
+    ########################################
+    def check_update(self):
+        command = f'"{os.path.join(APP_DIR, "update.ps1")}" "{APP_NAME}" {APP_VERSION} "https://github.com/59de44955ebd/{APP_NAME}"'
+        if os.path.isfile(os.path.join(os.path.dirname(sys.executable), 'uninstall.exe')):
+            command += f' "{APP_NAME}-x64-setup.exe"'
+        sei = SHELLEXECUTEINFOW()
+        sei.lpFile = 'powershell.exe'
+        sei.lpParameters = command
+        shell32.ShellExecuteExW(byref(sei))
 
     ########################################
     #

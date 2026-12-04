@@ -35,7 +35,7 @@ echo ****************************************
 for /F "delims=" %%a in ('python -c "import webview2;print(webview2.__path__[0])"') do set "WEBVIEW2_DIR=%%a"
 copy "%WEBVIEW2_DIR%\native\win-amd64\webview2_loader.dll" "dist\%APP_NAME%\%DATA_DIR%\"
 xcopy /e "%APP_DIR%\webroot" "dist\%APP_NAME%\%DATA_DIR%\webroot\" >nul
-::copy "%APP_DIR%\update.ps1" "dist\%APP_NAME%\%DATA_DIR%\"
+copy "src\update.ps1" "dist\%APP_NAME%\%DATA_DIR%\"
 
 echo.
 echo ****************************************

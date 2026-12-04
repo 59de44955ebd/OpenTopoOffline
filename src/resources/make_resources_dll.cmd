@@ -2,19 +2,20 @@
 
 cd /d %~dp0
 
-::python _make_accels.py
+python _make_accels.py
 python _make_resources_py.py
 
-set PATH=C:\Program Files (x86)\Microsoft Visual Studio 10.0\Common7\IDE\;C:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\BIN;C:\Program Files (x86)\Microsoft SDKs\Windows\v7.0A\bin;%PATH%
+set TOOLS_DIR=D:\src\winapp\tools
 
-set INCLUDE=C:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\INCLUDE;C:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\ATLMFC\INCLUDE;C:\Program Files (x86)\Microsoft SDKs\Windows\v7.0A\include;
+set PATH=%TOOLS_DIR%\rc_compile;%PATH%
+set INCLUDE=%TOOLS_DIR%\rc_compile
 
 rc /nologo /fo resources.res resources.rc
 rc /nologo /fo accels.res accels.rc
+rc /nologo /fo menu.res menu.rc
 
-link /nologo /dll /NOENTRY /MACHINE:X86 resources.res accels.res /OUT:..\resources.dll
+link /nologo /dll /NOENTRY /MACHINE:X86 resources.res accels.res menu.res /OUT:..\resources.dll
 
 del /Q *.res
 
-::if "%ERRORLEVEL%" NEQ "0" pause
 pause
