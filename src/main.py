@@ -9,7 +9,7 @@ from winapp.mainwin_themed import *
 from resources import *
 
 APP_NAME = 'OpenTopoOffline'
-APP_VERSION = '0.2'
+APP_VERSION = '0.1'
 APP_DIR = os.path.dirname(__file__)
 IS_FROZEN = getattr(sys, "frozen", False)
 
@@ -39,7 +39,6 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 });
 """
-
 
 ########################################
 #
